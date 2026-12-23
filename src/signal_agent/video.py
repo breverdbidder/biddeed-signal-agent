@@ -30,14 +30,27 @@ def probe_duration(path: str | Path) -> float:
 
 def segment_durations(narration_wav: str | Path, n_segments: int,
                       transcript_json: str | Path | None = None) -> list[float]:
-    """Per-segment durations from ASR timings, falling back to even split."""
+    """Per-segment durations anchored to narration turn cues in ASR timings.
+
+    Turn starts are found by cue phrases ("Card two is case ...", "The
+    closing card says", ...). Anchoring to cues keeps each card on screen
+    for exactly its spoken turn; an even split drifts badly when turns
+    differ in length (verified live: ~10s drift on Prototype 001 aerial).
+    Falls back to the equal-proportion split when cues are not found.
+    """
     total = probe_duration(narration_wav)
     if transcript_json and Path(transcript_json).exists():
         data = json.loads(Path(transcript_json).read_text())
         segs = data.get("segments") or []
         if segs:
-            # Split total time into n_segments by nearest segment boundaries:
-            # use equal-proportion boundaries when counts don't line up.
+            cues = _cue_boundaries(segs, n_segments)
+            if cues is not None and len(cues) == n_segments - 1:
+                bounds = [0.0] + cues + [total]
+                durations = [max(1.0, bounds[i + 1] - bounds[i])
+                             for i in range(n_segments)]
+                scale = total / sum(durations)
+                return [d * scale for d in durations]
+            # Fallback: equal-proportion split across ASR segments.
             bounds = [0.0]
             per = len(segs) / n_segments
             for i in range(1, n_segments):
@@ -50,15 +63,34 @@ def segment_durations(narration_wav: str | Path, n_segments: int,
     return [total / n_segments] * n_segments
 
 
+def _cue_boundaries(segs: list[dict], n_segments: int) -> list[float] | None:
+    """Start times of narration turns 1..n-1 (property cards + closing)."""
+    import re
+
+    card_starts = [
+        float(s["start"]) for s in segs
+        if re.match(r"\s*Card\s+(two|three|four|five|six|seven|eight|nine|ten)\b",
+                    s.get("text", ""), re.IGNORECASE)
+    ]
+    closing = [
+        float(s["start"]) for s in segs
+        if "closing card" in s.get("text", "").lower()
+    ]
+    starts = card_starts + closing
+    if len(starts) == n_segments - 1:
+        return starts
+    return None
+
+
 def make_segment(card_png: str | Path, duration: float, out_path: str | Path,
                  ken_burns: bool = False) -> Path:
     """One card -> one segment MP4 at 24fps, 720x1280."""
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     if ken_burns:
-        # Slow push-in: zoom from 1.0 to 1.12 across the segment.
+        # Gentle push-in 1.0 -> 1.06: motion without cropping card headers.
         frames = max(2, int(duration * FPS))
-        vf = (f"scale=1440:2560,zoompan=z='1+0.12*on/{frames}':"
+        vf = (f"scale=1440:2560,zoompan=z='1+0.06*on/{frames}':"
               f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=720x1280:fps={FPS}")
     else:
         vf = f"scale=720:1280,fps={FPS}"
