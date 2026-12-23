@@ -1,0 +1,54 @@
+{
+  "_comment": "Example Radar export matching GET /api/auctions row shape (breverdbidder/biddeed-web, table multi_county_auctions). Snapshot Dec 22, 2026; auction Jan 14, 2027. Replace with a live fetch for production runs.",
+  "auctions": [
+    {
+      "id": "example-260422",
+      "county": "Brevard County",
+      "case_number": "260422",
+      "property_address": "5325 Creekwood Drive",
+      "city": "Melbourne",
+      "zip": "32940",
+      "auction_date": "2027-01-14",
+      "auction_time": "9:00 AM",
+      "sale_type": "tax_deed",
+      "opening_bid": 178891.42,
+      "parcel_id": "26-36-25-SJ-0000G.0-0008.00",
+      "latitude": 28.1963815,
+      "longitude": -80.6858116,
+      "diligence_title": "Flood & HOA restrictions",
+      "diligence_detail": "Verify flood zone, insurance and association rules."
+    },
+    {
+      "id": "example-260456",
+      "county": "Brevard County",
+      "case_number": "260456",
+      "property_address": "202 Forest Hill Drive",
+      "city": "Cocoa",
+      "zip": "32926",
+      "auction_date": "2027-01-14",
+      "auction_time": "9:00 AM",
+      "sale_type": "tax_deed",
+      "opening_bid": 21186.64,
+      "latitude": 28.4038705,
+      "longitude": -80.7480195,
+      "diligence_title": "Condition & drainage",
+      "diligence_detail": "Verify roof, systems and stormwater exposure."
+    },
+    {
+      "id": "example-260520",
+      "county": "Brevard County",
+      "case_number": "260520",
+      "property_address": "1325 Giralda Circle NW",
+      "city": "Palm Bay",
+      "zip": "32907",
+      "auction_date": "2027-01-14",
+      "auction_time": "9:00 AM",
+      "sale_type": "tax_deed",
+      "opening_bid": 18062.69,
+      "latitude": 28.0228547,
+      "longitude": -80.7110816,
+      "diligence_title": "Title & condition",
+      "diligence_detail": "Verify recorded liens and inspect condition."
+    }
+  ]
+}

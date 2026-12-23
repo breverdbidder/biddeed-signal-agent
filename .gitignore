@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+work/
+*.mp4
+*.wav
+*.mp3
+!examples/*.json
+.env
+
+# local working notes
+STATE.md
